@@ -1,0 +1,153 @@
+---
+title: "Ejercicio_Iris"
+author: "elena"
+date: "2026-07-01"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+library(readr)
+library(dplyr)
+library(ggplot2)
+library(tidyr)
+library(forcats)
+```
+
+## Importando los datos
+
+```{r}
+iris <- read.csv("data/iris.csv")
+
+str(iris)
+```
+
+## Exploración inicial
+
+```{r}
+head (iris)
+```
+
+```{r}
+dim(iris)
+```
+
+### Qué variables tengo
+
+```{r}
+names (iris)
+```
+
+```{r}
+glimpse(iris)
+```
+
+### Qué hay en Iris
+
+Cada fila representa una observación, son 150, cada columna es una variable medida en las flores son 4, y una clasificación por especie.
+
+## Limpieza
+
+Revisar valores faltantes
+
+```{r}
+colSums(is.na(iris))
+iris$Species <- as.factor(iris$Species)
+##Correrlo solo las veces que quiera borrar
+#iris <- iris [, -1]
+```
+
+### Revisamos el tipo de dato
+
+```{r}
+class(iris$Species)
+class(iris$Sepal.Length)
+
+```
+
+### ¿Qué especie tiene el petalo más largo en promedio ?
+
+```{r}
+promedio_iris <- iris %>%
+  group_by(Species) %>%
+  summarise(promedio_petal = mean(Petal.Length))
+
+```
+
+```{r}
+longitud_promedio <- ggplot(promedio_iris,
+       aes(x = reorder(Species, promedio_petal),
+           y = promedio_petal,
+           fill = promedio_petal)) +
+  geom_col() +
+  coord_flip()
+
+longitud_promedio
+```
+
+Esta grafica muestra en promedio cual de las epecies tiene una longitud de petalo más grande.
+
+```{r}
+ggsave(
+  filename = "figures/grafica_promedio.png",
+  plot = longitud_promedio,
+  width = 8,
+  height = 5,
+  dpi = 300
+)
+
+```
+
+### ¿Existe una relación entre la longitud del petalo y el ancho del petalo?
+
+```{r}
+relacion_petalo <- ggplot(iris, aes(Petal.Length, Petal.Width, color = Species)) + 
+  geom_point()
+
+relacion_petalo
+```
+
+El gráfico de dispersión muestra como conforme es más largo el petalo también lo es más ancho
+
+```{r}
+ggsave(
+  filename = "figures/grafica_relacion_petal.png",
+  plot = relacion_petalo,
+  width = 8,
+  height = 5,
+  dpi = 300
+)
+```
+
+```{r}
+boxplot(Petal.Length ~ Species,
+        data = iris,
+        col = c("#80BCBD", "#AAD9BB", "#FF6868"),
+        main = "Longitud del pétalo por especie",
+        xlab = "Especie",
+        ylab = "Longitud del pétalo")
+```
+
+## ¿Tiene relación el largo del petalo con el del sepalo?
+
+No parece que tengan una asociación, este grafico muestra cómo una de las especies tiene un largo pequeño del petalo y ancho el tamaño del sepalo. Mientras que las otras dos especies presentan una relación donde más largo el petalo significa más ancho el sepalo.
+
+```{r}
+r_sepalow_petall <- ggplot(iris, aes(Petal.Length, Sepal.Width, color = Species)) + 
+  geom_point()
+r_sepalow_petall
+```
+
+```{r}
+ggsave(
+  filename = "figures/grafica_petalo_sepalo.png",
+  plot = r_sepalow_petall,
+  width = 8,
+  height = 5,
+  dpi = 300
+)
+```
+
